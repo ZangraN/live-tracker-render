@@ -218,7 +218,7 @@ function addDragListeners(item) {
             const children = Array.from(container.children);
             const srcIndex = children.indexOf(dragSrcEl);
             const destIndex = children.indexOf(destItem);
-            if (srcIndex < destIndex) container.insertBefore(dragSrcEl, destItem.nextSibling);
+            if (srcIndex < diffDestIndex) container.insertBefore(dragSrcEl, destItem.nextSibling);
             else container.insertBefore(dragSrcEl, destItem);
             updateMatchNumbers();
         }
@@ -244,7 +244,10 @@ async function fetchAndUpdateData(match) {
             fetch(proxyBase + encodeURIComponent(statsApiUrl)).catch(e => null)
         ]);
 
-        if (!eventRes.ok) throw new Error(`API Fetch failed: ${eventRes.status}`);
+        if (!eventRes.ok) {
+            const errorText = await eventRes.text().catch(() => "No error body");
+            throw new Error(`API Fetch failed: ${eventRes.status} - ${errorText.substring(0, 100)}`);
+        }
 
         const eventData = await eventRes.json();
         const incidentsData = (incidentsRes && incidentsRes.ok) ? await incidentsRes.json() : { incidents: [] };
@@ -264,15 +267,21 @@ async function fetchAndUpdateData(match) {
 
 function updateMatchUI(match, eventData, incidentsData, statsData) {
     if (!document.body.contains(match.element)) return;
-    if (!eventData || !eventData.event) return;
+
+    if (!eventData || !eventData.event) {
+        console.error("Invalid data structure:", eventData);
+        const header = match.element.querySelector('.match-header');
+        header.querySelector('.teams').textContent = `Format Error: ${JSON.stringify(eventData).substring(0, 50)}...`;
+        return;
+    }
 
     const event = eventData.event;
     const incidents = incidentsData.incidents || [];
-    const homeTeam = event.homeTeam.name;
-    const awayTeam = event.awayTeam.name;
-    const homeScore = event.homeScore.current ?? 0;
-    const awayScore = event.awayScore.current ?? 0;
-    const status = event.status.description;
+    const homeTeam = event.homeTeam ? event.homeTeam.name : "Unknown Home";
+    const awayTeam = event.awayTeam ? event.awayTeam.name : "Unknown Away";
+    const homeScore = (event.homeScore && event.homeScore.current !== undefined) ? event.homeScore.current : 0;
+    const awayScore = (event.awayScore && event.awayScore.current !== undefined) ? event.awayScore.current : 0;
+    const status = event.status ? event.status.description : "No status";
 
     const header = match.element.querySelector('.match-header');
     header.querySelector('.teams').textContent = `${homeTeam} - ${awayTeam} (${status})`;
