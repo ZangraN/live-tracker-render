@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Live Match Tracker</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap">
+</head>
+
+<body>
+    <div class="container">
+        <h1>Live Match Tracker</h1>
+        <div id="current-time" class="current-time"></div>
+
+        <div class="controls-bar">
+            <div class="input-group">
+                <input type="text" id="sofascore-url" placeholder="Paste Sofascore Match URL (e.g. ...#id:12345)">
+                <button id="add-match-btn">Add Match</button>
+            </div>
+
+            <!-- Icons Group -->
+            <div class="icon-controls">
+                <button onclick="openBatchModal()" class="icon-btn" title="Batch Import">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                        <polyline points="7 10 12 15 17 10" />
+                        <line x1="12" y1="15" x2="12" y2="3" />
+                    </svg>
+                </button>
+                <button onclick="clearAllMatches()" class="icon-btn" title="Clear All Matches"
+                    style="color: var(--danger-color);">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="3 6 5 6 21 6"></polyline>
+                        <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                    </svg>
+                </button>
+                <button onclick="toggleViewMode()" id="view-toggle-btn" class="icon-btn" title="Toggle Grid View">
+                    <!-- Default: Grid Icon -->
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="3" width="7" height="7"></rect>
+                        <rect x="14" y="3" width="7" height="7"></rect>
+                        <rect x="14" y="14" width="7" height="7"></rect>
+                        <rect x="3" y="14" width="7" height="7"></rect>
+                    </svg>
+                </button>
+            </div>
+
+            <div class="audio-controls">
+                <button id="mute-btn" class="icon-btn" title="Toggle Mute">
+                    🔊
+                </button>
+                <input type="range" id="volume-slider" min="0" max="1" step="0.1" value="1" title="Volume">
+            </div>
+        </div>
+
+        <div id="accordion-container" class="match-list">
+            <!-- Matches will be added here -->
+        </div>
+
+        <!-- Batch Import Modal -->
+        <div id="batch-modal" class="modal">
+            <div class="modal-content">
+                <span class="close" onclick="closeBatchModal()">×</span>
+                <h2>Batch Import Matches</h2>
+                <p>Paste multiple Sofascore URLs (one per line):</p>
+                <textarea id="batch-input" rows="10" placeholder="https://sofascore.com/...
+https://sofascore.com/..."></textarea>
+                <button onclick="processBatchImport()" class="btn-primary">Import All</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+
+</html>
